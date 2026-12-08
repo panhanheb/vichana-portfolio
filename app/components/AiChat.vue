@@ -1,52 +1,79 @@
 <template>
-  <div class="chat">
-    <Transition name="pop">
+  <div>
+    <Transition
+      enter-active-class="transition duration-200"
+      leave-active-class="transition duration-150"
+      enter-from-class="opacity-0 scale-90"
+      leave-to-class="opacity-0 scale-90"
+    >
       <button
         v-if="!isOpen"
         ref="triggerEl"
-        class="chat__fab"
+        class="group fixed bottom-4 right-4 z-40 flex items-center gap-3 rounded-full border border-line bg-background/90 py-1.5 pl-2.5 pr-5 text-left shadow-xl shadow-primary/15 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-primary/30 active:scale-[0.97] sm:bottom-6 sm:right-6"
         aria-haspopup="dialog"
         aria-controls="ai-chat-panel"
         @click="open"
       >
-        <AppIcon name="sparkles" :size="18" />
-        <span>Ask AI</span>
+        <AiAvatar :size="46" float />
+        <span class="flex flex-col leading-tight">
+          <span class="text-sm font-semibold text-on-surface">Ask AI</span>
+          <span class="text-[11px] text-on-surface-variant">about {{ profile.shortName }}</span>
+        </span>
       </button>
     </Transition>
 
-    <Transition name="panel">
+    <Transition
+      enter-active-class="transition duration-200 origin-bottom-right"
+      leave-active-class="transition duration-150 origin-bottom-right"
+      enter-from-class="opacity-0 translate-y-3 scale-[0.98]"
+      leave-to-class="opacity-0 translate-y-3 scale-[0.98]"
+    >
       <section
         v-if="isOpen"
         id="ai-chat-panel"
-        class="chat__panel"
+        class="fixed inset-x-2 bottom-2 z-[60] flex h-[calc(100dvh-16px)] flex-col overflow-hidden rounded-2xl border border-line bg-background shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[min(600px,calc(100vh-48px))] sm:w-[380px]"
         role="dialog"
         aria-modal="false"
         aria-labelledby="ai-chat-title"
         @keydown.esc="close"
       >
-        <header class="chat__header">
-          <span class="chat__avatar"><AppIcon name="sparkles" :size="16" /></span>
-          <div class="chat__heading">
-            <h2 id="ai-chat-title">Ask about {{ profile.shortName }}</h2>
-            <p>AI assistant · usually instant</p>
+        <header class="flex items-center gap-3 border-b border-line px-4 py-3">
+          <AiAvatar :size="40" :state="pending ? 'thinking' : 'idle'" />
+          <div class="min-w-0 flex-1">
+            <h2 id="ai-chat-title" class="text-sm font-semibold text-on-surface">Ask about {{ profile.shortName }}</h2>
+            <p class="flex items-center gap-1.5 text-xs text-on-surface-variant">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+              {{ pending ? 'Thinking…' : 'AI assistant · usually instant' }}
+            </p>
           </div>
-          <button v-if="messages.length" class="chat__icon-btn" title="Clear conversation" @click="clear">
+          <button v-if="messages.length" class="rounded-lg px-2 py-1.5 text-xs text-on-surface-variant transition-colors hover:bg-surface hover:text-on-surface" title="Clear conversation" @click="clear">
             Clear
           </button>
-          <button class="chat__icon-btn" aria-label="Close assistant" @click="close">
-            <AppIcon name="close" :size="16" />
+          <button class="grid h-8 w-8 place-items-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface hover:text-on-surface" aria-label="Close assistant" @click="close">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
           </button>
         </header>
 
-        <div ref="logEl" class="chat__log" role="log" aria-live="polite" aria-relevant="additions">
-          <div v-if="!messages.length" class="chat__empty">
-            <p class="chat__intro">
-              Hi! I can answer questions about {{ profile.shortName }}'s experience, skills and projects.
-            </p>
-            <div class="chat__suggestions">
-              <button v-for="q in suggestions" :key="q" class="chat__suggestion" @click="send(q)">
+        <div ref="logEl" class="flex flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain p-4" role="log" aria-live="polite" aria-relevant="additions">
+          <div v-if="!messages.length" class="flex flex-col gap-5">
+            <div class="flex flex-col items-center gap-4 pt-3 text-center">
+              <AiAvatar :size="96" />
+              <div>
+                <p class="text-sm font-semibold text-on-surface">Hi! I'm {{ profile.shortName }}'s AI assistant.</p>
+                <p class="mt-1 text-sm leading-relaxed text-on-surface-variant">
+                  Ask me about {{ profile.shortName }}'s experience, skills and projects.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <button
+                v-for="q in suggestions"
+                :key="q"
+                class="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 text-left text-sm text-on-surface transition-colors hover:border-primary/40"
+                @click="send(q)"
+              >
                 {{ q }}
-                <AppIcon name="arrow-right" :size="14" />
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant transition-transform group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
               </button>
             </div>
           </div>
@@ -54,20 +81,33 @@
           <div
             v-for="(msg, i) in messages"
             :key="i"
-            class="chat__msg"
-            :class="`chat__msg--${msg.role}`"
+            :class="['flex items-end gap-2', msg.role === 'user' ? 'justify-end' : 'justify-start']"
           >
-            <span class="sr-only">{{ msg.role === 'user' ? 'You said:' : 'Assistant said:' }}</span>
-            <div class="chat__bubble" :class="{ 'chat__bubble--error': msg.error }">{{ msg.text }}</div>
-            <button v-if="msg.error && i === messages.length - 1" class="chat__retry" @click="retry">Try again</button>
+            <AiAvatar v-if="msg.role === 'assistant'" :size="26" :follow="false" :badge="false" class="mb-0.5" />
+            <div :class="['flex max-w-[85%] flex-col gap-1', msg.role === 'user' ? 'items-end' : 'items-start']">
+              <span class="sr-only">{{ msg.role === 'user' ? 'You said:' : 'Assistant said:' }}</span>
+              <div
+                :class="[
+                  'whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed',
+                  msg.role === 'user'
+                    ? 'rounded-br-md bg-primary text-white dark:text-zinc-950'
+                    : 'rounded-bl-md border bg-surface',
+                  msg.error ? 'border-red-500/30 text-red-600 dark:text-red-400' : msg.role === 'user' ? '' : 'border-line text-on-surface',
+                ]"
+              >{{ msg.text }}</div>
+              <button v-if="msg.error && i === messages.length - 1" class="px-1 text-xs font-medium text-primary" @click="retry">Try again</button>
+            </div>
           </div>
 
-          <div v-if="pending" class="chat__msg chat__msg--assistant" aria-label="Assistant is typing">
-            <div class="chat__bubble chat__bubble--typing"><span></span><span></span><span></span></div>
+          <div v-if="pending" class="flex items-end gap-2" aria-label="Assistant is typing">
+            <AiAvatar :size="26" :follow="false" :badge="false" state="thinking" class="mb-0.5" />
+            <div class="flex gap-1 rounded-2xl rounded-bl-md border border-line bg-surface px-3.5 py-3">
+              <span v-for="n in 3" :key="n" class="h-1.5 w-1.5 animate-pulse rounded-full bg-on-surface-variant" :style="{ animationDelay: `${(n - 1) * 150}ms` }"></span>
+            </div>
           </div>
         </div>
 
-        <form class="chat__composer" @submit.prevent="send()">
+        <form class="mx-3 flex items-end gap-2 rounded-xl border border-line bg-background py-2 pl-3 pr-2 transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20" @submit.prevent="send()">
           <label for="ai-chat-input" class="sr-only">Your question</label>
           <textarea
             id="ai-chat-input"
@@ -76,15 +116,16 @@
             rows="1"
             :maxlength="MAX_LEN"
             placeholder="Ask a question…"
+            class="max-h-[120px] min-h-[24px] flex-1 resize-none border-0 bg-transparent p-0 py-1 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-0"
             @keydown.enter.exact.prevent="send()"
             @input="autosize"
           ></textarea>
-          <button type="submit" class="chat__send" :disabled="!input.trim() || pending" aria-label="Send">
-            <AppIcon name="send" :size="16" />
+          <button type="submit" class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-35 dark:text-zinc-950" :disabled="!input.trim() || pending" aria-label="Send">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
           </button>
         </form>
-        <p class="chat__note">
-          AI answers may be inaccurate. For anything important, <a href="#contact" @click="close">contact {{ profile.shortName }} directly</a>.
+        <p class="px-4 pb-3 pt-2 text-center text-[11px] text-on-surface-variant">
+          AI answers may be inaccurate. For anything important, <a href="#contact" class="underline hover:text-on-surface" @click="close">contact {{ profile.shortName }} directly</a>.
         </p>
       </section>
     </Transition>
@@ -195,224 +236,3 @@ const retry = () => {
   if (lastUser) request(lastUser.text)
 }
 </script>
-
-<style scoped>
-.chat__fab {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 950;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  box-shadow: var(--shadow-lg);
-  transition: transform var(--dur) var(--ease), background var(--dur) var(--ease);
-}
-
-.chat__fab:hover { transform: translateY(-2px); background: var(--accent-hover); }
-
-.chat__panel {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 1001;
-  width: 380px;
-  height: min(600px, calc(100vh - 48px));
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
-}
-
-.chat__header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 14px 14px 16px;
-  border-bottom: 1px solid var(--border);
-}
-
-.chat__avatar {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  flex-shrink: 0;
-}
-
-.chat__heading { flex: 1; min-width: 0; }
-.chat__heading h2 { font-size: 15px; letter-spacing: -0.01em; }
-.chat__heading p { font-size: 12.5px; color: var(--text-muted); }
-
-.chat__icon-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 32px;
-  min-width: 32px;
-  justify-content: center;
-  padding: 0 8px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 12.5px;
-  cursor: pointer;
-}
-
-.chat__icon-btn:hover { color: var(--text); background: var(--surface-hover); }
-
-.chat__log {
-  flex: 1;
-  overflow-y: auto;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  overscroll-behavior: contain;
-}
-
-.chat__empty { display: flex; flex-direction: column; gap: 16px; }
-.chat__intro { font-size: 14px; line-height: 1.6; }
-
-.chat__suggestions { display: flex; flex-direction: column; gap: 6px; }
-
-.chat__suggestion {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text);
-  font-size: 13.5px;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
-}
-
-.chat__suggestion :deep(svg) { color: var(--text-muted); flex-shrink: 0; }
-.chat__suggestion:hover { border-color: var(--border-strong); background: var(--surface-hover); }
-
-.chat__msg { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.chat__msg--user { align-items: flex-end; }
-
-.chat__bubble {
-  max-width: 85%;
-  padding: 9px 13px;
-  border-radius: 12px;
-  font-size: 14px;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-}
-
-.chat__msg--assistant .chat__bubble { background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
-.chat__msg--user .chat__bubble { background: var(--accent); color: var(--accent-contrast); border-bottom-right-radius: 4px; }
-.chat__bubble--error { color: var(--danger) !important; border-color: color-mix(in srgb, var(--danger) 30%, transparent) !important; }
-
-.chat__retry {
-  border: 0;
-  background: none;
-  color: var(--accent-text);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 2px 4px;
-}
-
-.chat__bubble--typing { display: flex; gap: 4px; padding: 13px 14px; }
-.chat__bubble--typing span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  animation: blink 1.2s infinite ease-in-out;
-}
-.chat__bubble--typing span:nth-child(2) { animation-delay: 0.15s; }
-.chat__bubble--typing span:nth-child(3) { animation-delay: 0.3s; }
-
-@keyframes blink { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
-
-.chat__composer {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  margin: 0 12px;
-  padding: 8px 8px 8px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--bg);
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
-}
-
-.chat__composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
-
-.chat__composer textarea {
-  flex: 1;
-  min-height: 24px;
-  max-height: 120px;
-  padding: 4px 0;
-  border: 0;
-  outline: none;
-  resize: none;
-  background: transparent;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.chat__composer textarea::placeholder { color: var(--text-muted); }
-
-.chat__send {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: opacity var(--dur) var(--ease);
-}
-
-.chat__send:disabled { opacity: 0.35; cursor: not-allowed; }
-
-.chat__note {
-  padding: 8px 16px 12px;
-  font-size: 11.5px;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.chat__note a { color: var(--text-secondary); text-decoration: underline; }
-
-.pop-enter-active, .pop-leave-active { transition: opacity 180ms var(--ease), transform 180ms var(--ease); }
-.pop-enter-from, .pop-leave-to { opacity: 0; transform: scale(0.9); }
-
-.panel-enter-active, .panel-leave-active { transition: opacity 200ms var(--ease), transform 200ms var(--ease); transform-origin: bottom right; }
-.panel-enter-from, .panel-leave-to { opacity: 0; transform: translateY(12px) scale(0.98); }
-
-@media (max-width: 480px) {
-  .chat__fab { right: 16px; bottom: 16px; }
-  .chat__panel { inset: auto 8px 8px 8px; width: auto; height: calc(100dvh - 16px); }
-}
-</style>

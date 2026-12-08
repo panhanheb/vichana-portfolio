@@ -1,54 +1,46 @@
 <template>
-  <section id="contact" class="section section--alt">
-    <div class="container contact">
-      <div class="contact__info">
-        <SectionHeader
+  <section id="contact" class="section section-alt">
+    <div class="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <SectionHeading
           eyebrow="Contact"
           title="Let's build something together."
-          description="Have a project, role or idea in mind? Send a message and I'll get back to you within one business day."
+          lead="Have a project, role or idea in mind? Send a message and I'll get back to you within one business day."
         />
 
-        <ul v-reveal class="contact__channels">
-          <li>
-            <a :href="`mailto:${profile.email}`" class="contact__channel">
-              <span class="contact__icon"><AppIcon name="mail" /></span>
-              <span>
-                <span class="contact__label">Email</span>
-                <span class="contact__value">{{ profile.email }}</span>
+        <ul v-reveal class="mt-10 space-y-2">
+          <li v-for="c in channels" :key="c.label">
+            <component
+              :is="c.href ? 'a' : 'div'"
+              :href="c.href"
+              :target="c.external ? '_blank' : undefined"
+              :rel="c.external ? 'noopener noreferrer' : undefined"
+              :class="['-ml-3 flex items-center gap-4 rounded-xl p-3', c.href ? 'transition-colors hover:bg-background' : '']"
+            >
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-background text-primary">
+                <Icon :name="c.icon" class="h-5 w-5" />
               </span>
-            </a>
-          </li>
-          <li>
-            <div class="contact__channel">
-              <span class="contact__icon"><AppIcon name="map-pin" /></span>
-              <span>
-                <span class="contact__label">Location</span>
-                <span class="contact__value">{{ profile.location }} ({{ profile.timezone }})</span>
+              <span class="min-w-0">
+                <span class="block text-xs text-on-surface-variant">{{ c.label }}</span>
+                <span class="block break-words text-sm font-medium text-on-surface">{{ c.value }}</span>
               </span>
-            </div>
-          </li>
-          <li v-if="linkedin">
-            <a :href="linkedin.href" target="_blank" rel="noopener noreferrer" class="contact__channel">
-              <span class="contact__icon"><AppIcon name="linkedin" /></span>
-              <span>
-                <span class="contact__label">LinkedIn</span>
-                <span class="contact__value">{{ linkedin.href.replace(/^https?:\/\//, '') }}</span>
-              </span>
-            </a>
+            </component>
           </li>
         </ul>
       </div>
 
-      <div v-reveal="80" class="card contact__card">
-        <div v-if="status === 'success'" class="contact__success" role="status">
-          <span class="contact__success-icon"><AppIcon name="check-circle" :size="28" /></span>
-          <h3>Message sent</h3>
-          <p>Thanks for reaching out, {{ sentName }}. I'll reply to your email shortly.</p>
-          <button type="button" class="btn btn--secondary" @click="reset">Send another message</button>
+      <div v-reveal="70" class="card p-6 shadow-sm sm:p-8 lg:col-span-7">
+        <div v-if="status === 'success'" class="flex flex-col items-center gap-3 py-10 text-center" role="status">
+          <span class="grid h-14 w-14 place-items-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">check_circle</span>
+          </span>
+          <h3 class="text-xl font-semibold text-on-surface">Message sent</h3>
+          <p class="text-sm text-on-surface-variant">Thanks for reaching out, {{ sentName }}. I'll reply to your email shortly.</p>
+          <button type="button" class="btn-secondary mt-3" @click="reset">Send another message</button>
         </div>
 
-        <form v-else class="form" novalidate @submit.prevent="submit">
-          <div class="form__row">
+        <form v-else class="space-y-5" novalidate @submit.prevent="submit">
+          <div class="grid gap-4 sm:grid-cols-2">
             <FormField id="name" v-model="form.name" label="Name" autocomplete="name" placeholder="Jane Doe" :error="errors.name" @blur="validate('name')" />
             <FormField id="email" v-model="form.email" label="Email" type="email" autocomplete="email" placeholder="jane@company.com" :error="errors.email" @blur="validate('email')" />
           </div>
@@ -66,17 +58,17 @@
           />
 
           <!-- Honeypot: hidden from users, catches naive bots -->
-          <input v-model="form.company" type="text" name="company" class="form__hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input v-model="form.company" type="text" name="company" class="absolute -left-[9999px] h-px w-px opacity-0" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-          <p v-if="status === 'error'" class="form__alert" role="alert">
-            <AppIcon name="alert" :size="16" />
-            <span>{{ serverError }} You can also email <a :href="`mailto:${profile.email}`">{{ profile.email }}</a>.</span>
+          <p v-if="status === 'error'" class="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-700 dark:text-red-300" role="alert">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+            <span>{{ serverError }} You can also email <a :href="`mailto:${profile.email}`" class="underline">{{ profile.email }}</a>.</span>
           </p>
 
-          <button type="submit" class="btn btn--primary btn--block" :disabled="status === 'sending'">
-            <span v-if="status === 'sending'" class="spinner" aria-hidden="true"></span>
-            <AppIcon v-else name="send" :size="16" />
+          <button type="submit" class="btn-primary group w-full" :disabled="status === 'sending'">
+            <span v-if="status === 'sending'" class="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden="true"></span>
             {{ status === 'sending' ? 'Sending…' : 'Send message' }}
+            <span v-if="status !== 'sending'" class="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-0.5" aria-hidden="true">send</span>
           </button>
         </form>
       </div>
@@ -93,6 +85,14 @@ const LIMITS = { name: 100, subject: 150, message: 2000 }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const linkedin = socials.find(s => s.icon === 'linkedin')
+
+const channels = [
+  { label: 'Email', value: profile.email, icon: 'mdi:email-outline', href: `mailto:${profile.email}`, external: false },
+  { label: 'Location', value: `${profile.location} (${profile.timezone})`, icon: 'mdi:map-marker-outline', href: undefined, external: false },
+  ...(linkedin
+    ? [{ label: 'LinkedIn', value: linkedin.href.replace(/^https?:\/\//, ''), icon: 'mdi:linkedin', href: linkedin.href, external: true }]
+    : []),
+]
 
 const form = reactive({ name: '', email: '', subject: '', message: '', company: '' })
 const errors = reactive<Partial<Record<Field, string>>>({})
@@ -137,108 +137,3 @@ const submit = async () => {
 
 const reset = () => { status.value = 'idle' }
 </script>
-
-<style scoped>
-.contact {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 72px;
-  align-items: start;
-}
-
-.contact__info :deep(.section-header) { margin-bottom: 36px; }
-
-.contact__channels { display: flex; flex-direction: column; gap: 4px; }
-
-.contact__channel {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px;
-  margin-left: -12px;
-  border-radius: var(--radius);
-  transition: background var(--dur) var(--ease);
-}
-
-a.contact__channel:hover { background: var(--surface); box-shadow: var(--shadow-sm); }
-
-.contact__icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--accent-text);
-  flex-shrink: 0;
-}
-
-.contact__label { display: block; font-size: 13px; color: var(--text-muted); }
-.contact__value { display: block; font-size: 15px; font-weight: 500; color: var(--text); word-break: break-word; }
-
-.contact__card { padding: 32px; box-shadow: var(--shadow-md); }
-
-.form { display: flex; flex-direction: column; gap: 20px; }
-.form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-.form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-
-.form__alert {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--danger) 8%, transparent);
-  color: var(--danger);
-  font-size: 14px;
-}
-
-.form__alert :deep(svg) { margin-top: 3px; flex-shrink: 0; }
-.form__alert a { text-decoration: underline; }
-
-.spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: spin 700ms linear infinite;
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.contact__success {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-  padding: 40px 8px;
-}
-
-.contact__success-icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--success) 12%, transparent);
-  color: var(--success);
-  margin-bottom: 6px;
-}
-
-.contact__success h3 { font-size: 20px; }
-.contact__success .btn { margin-top: 14px; }
-
-@media (max-width: 900px) {
-  .contact { grid-template-columns: 1fr; gap: 40px; }
-}
-
-@media (max-width: 560px) {
-  .contact__card { padding: 22px; }
-  .form__row { grid-template-columns: 1fr; }
-}
-</style>

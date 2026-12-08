@@ -1,6 +1,6 @@
 <template>
-  <div class="scroll-progress" aria-hidden="true">
-    <div class="scroll-progress__bar" :style="{ transform: `scaleX(${progress})` }"></div>
+  <div class="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]" aria-hidden="true">
+    <div class="scroll-progress__bar h-full origin-left" :style="{ transform: `scaleX(${progress})` }"></div>
   </div>
 </template>
 
@@ -30,17 +30,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.scroll-progress {
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 2px;
-  z-index: 1100;
-  pointer-events: none;
-}
-
 .scroll-progress__bar {
-  height: 100%;
-  transform-origin: 0 50%;
-  background: var(--accent);
+  background: linear-gradient(90deg, rgb(var(--accent-rgb) / 0.6), rgb(var(--accent-rgb)));
 }
 </style>

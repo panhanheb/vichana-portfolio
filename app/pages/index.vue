@@ -1,5 +1,5 @@
 <template>
-  <main id="main">
+  <div>
     <HeroSection />
     <AboutSection />
     <SkillsSection />
@@ -11,12 +11,22 @@
       <AiChat />
     </ClientOnly>
 
-    <Transition name="fade">
-      <button v-if="showBackToTop" class="back-to-top icon-btn" aria-label="Back to top" @click="scrollToTop">
-        <AppIcon name="arrow-up" />
+    <Transition
+      enter-active-class="transition duration-200"
+      leave-active-class="transition duration-200"
+      enter-from-class="opacity-0 translate-y-2"
+      leave-to-class="opacity-0 translate-y-2"
+    >
+      <button
+        v-if="showBackToTop"
+        class="btn-secondary fixed bottom-[88px] right-4 z-40 !px-3 shadow-md sm:bottom-[100px] sm:right-6"
+        aria-label="Back to top"
+        @click="scrollToTop"
+      >
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_upward</span>
       </button>
     </Transition>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -32,7 +42,7 @@ useSeoMeta({
   ogDescription: description,
   ogType: 'website',
   ogUrl: profile.siteUrl,
-  twitterCard: 'summary',
+  twitterCard: 'summary_large_image',
   twitterTitle: title,
   twitterDescription: description,
 })
@@ -62,23 +72,3 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
 onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 </script>
-
-<style scoped>
-.back-to-top {
-  position: fixed;
-  right: 24px;
-  bottom: 84px; /* sits above the AI chat button */
-  z-index: 900;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  box-shadow: var(--shadow-md);
-}
-
-.fade-enter-active, .fade-leave-active { transition: opacity 200ms, transform 200ms; }
-.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(8px); }
-
-@media (max-width: 480px) {
-  .back-to-top { right: 16px; bottom: 72px; }
-}
-</style>

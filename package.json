@@ -11,11 +11,17 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
+    "@nuxt/icon": "^2.6.5",
     "nuxt": "^4.4.8",
     "vue": "^3.5.38",
     "vue-router": "^5.1.0"
   },
   "devDependencies": {
+    "@iconify-json/ic": "^1.2.4",
+    "@iconify-json/mdi": "^1.2.3",
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.11",
     "@types/node": "^26.6.6",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.14"

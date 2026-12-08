@@ -1,270 +1,112 @@
 <template>
-  <section id="home" class="hero">
-    <div class="hero__bg" aria-hidden="true"></div>
+  <section id="home" class="hero relative overflow-hidden pb-20 pt-32 md:pb-28 md:pt-40">
+    <div class="hero-backdrop pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
 
-    <div class="container hero__inner">
-      <div class="hero__content">
-        <p v-if="profile.available" class="hero__status enter" style="--d: 0ms">
-          <span class="status-dot"></span>
+    <div class="container-page grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-7">
+        <p v-if="profile.available" class="hero-in inline-flex items-center gap-2 rounded-full border border-line bg-background px-3 py-1 text-sm text-on-surface-variant" style="--d: 0ms">
+          <span class="relative flex h-2 w-2">
+            <span class="ping-soft absolute inline-flex h-full w-full rounded-full bg-emerald-500"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+          </span>
           {{ profile.availability }}
         </p>
 
-        <p class="hero__kicker enter" style="--d: 60ms">
-          <strong class="hero__name">{{ profile.name }}</strong> <span aria-hidden="true">·</span> {{ profile.role }}
+        <h1 class="hero-in mt-6 text-5xl font-bold tracking-tight text-on-surface sm:text-6xl" style="--d: 60ms">
+          {{ profile.name }}
+        </h1>
+        <p class="hero-in mt-3 text-xl text-on-surface-variant sm:text-2xl" style="--d: 120ms">
+          {{ profile.role }}<span class="mx-2 text-on-surface-variant/50" aria-hidden="true">·</span><span class="text-on-surface">{{ profile.roles?.[1] }}</span>
         </p>
-        <h1 class="hero__title enter" style="--d: 120ms">{{ profile.headline }}</h1>
-        <p class="hero__lead enter" style="--d: 180ms">{{ profile.summary }}</p>
+        <p class="hero-in mt-6 max-w-xl leading-relaxed text-on-surface-variant md:text-lg" style="--d: 180ms">
+          {{ profile.summary }}
+        </p>
 
-        <div class="hero__actions enter" style="--d: 240ms">
-          <a href="#projects" class="btn btn--primary">
-            View my work <AppIcon name="arrow-right" :size="16" />
+        <div class="hero-in mt-8 flex flex-wrap items-center gap-3" style="--d: 240ms">
+          <a href="#projects" class="btn-primary group">
+            View my work
+            <span class="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
           </a>
-          <a href="#contact" class="btn btn--secondary">Contact me</a>
-        </div>
-
-        <ul class="hero__socials enter" style="--d: 300ms" aria-label="Social profiles">
-          <li v-for="s in socials" :key="s.label">
-            <a :href="s.href" target="_blank" rel="noopener noreferrer" class="hero__social" :aria-label="s.label">
-              <AppIcon :name="s.icon" :size="17" />
+          <a href="#contact" class="btn-secondary">Contact me</a>
+          <div class="flex gap-3">
+            <a
+              v-for="s in socials.slice(0, 2)"
+              :key="s.label"
+              :href="s.href"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary !px-3"
+              :aria-label="s.label"
+            >
+              <Icon :name="brandIcon(s.icon)" class="h-5 w-5" />
             </a>
-          </li>
-        </ul>
+          </div>
+        </div>
+
+        <dl class="hero-in mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-line pt-6" style="--d: 300ms">
+          <div v-for="f in facts" :key="f.label">
+            <dt class="text-xs uppercase tracking-wider text-on-surface-variant">{{ f.label }}</dt>
+            <dd class="mt-1 text-sm font-semibold text-on-surface">{{ f.value }}</dd>
+          </div>
+        </dl>
       </div>
 
-      <div class="hero__visual enter" style="--d: 160ms">
-        <div class="hero__frame">
-          <img
-            v-if="profile.photo"
-            :src="profile.photo"
-            :srcset="profile.photoSrcset || undefined"
-            sizes="(max-width: 900px) 80vw, 440px"
-            :alt="profile.name"
-            class="hero__photo"
-            width="1254"
-            height="1254"
-            fetchpriority="high"
-            decoding="async"
-          />
-          <span v-else class="hero__initials" aria-hidden="true">{{ profile.initials }}</span>
-        </div>
-
-        <div class="hero__badge">
-          <AppIcon name="map-pin" :size="15" />
-          <span>{{ profile.location }}</span>
-          <span class="hero__badge-sep" aria-hidden="true"></span>
-          <span class="hero__badge-muted">{{ profile.timezone }}</span>
+      <div class="hero-in relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none" style="--d: 180ms">
+        <div class="glow-pulse absolute inset-6 -z-10 rounded-full bg-primary/20 blur-3xl" aria-hidden="true"></div>
+        <div class="float-soft">
+          <div class="relative aspect-square overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl shadow-primary/10">
+            <img
+              v-if="profile.photo"
+              :src="profile.photo"
+              :srcset="profile.photoSrcset || undefined"
+              sizes="(max-width: 1024px) 384px, 460px"
+              :alt="profile.name"
+              width="1254"
+              height="1254"
+              fetchpriority="high"
+              decoding="async"
+              :class="['h-full w-full object-cover transition-opacity duration-700', loaded ? 'opacity-100' : 'opacity-0']"
+              @load="loaded = true"
+            />
+            <span v-else class="grid h-full place-items-center text-7xl font-bold tracking-tight text-on-surface-variant" aria-hidden="true">
+              {{ profile.initials }}
+            </span>
+          </div>
         </div>
       </div>
-    </div>
-
-    <div class="container">
-      <dl class="hero__stats enter" style="--d: 360ms">
-        <div v-for="stat in heroStats" :key="stat.label" class="hero__stat">
-          <dt>{{ stat.label }}</dt>
-          <dd><CountUp :value="stat.value" /></dd>
-        </div>
-      </dl>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { profile, skillGroups, socials, stats } from '#shared/portfolio'
+import { profile, socials, stats } from '#shared/portfolio'
 
-const techCount = new Set(skillGroups.flatMap(g => g.items)).size
-const heroStats = [...stats, { value: `${techCount}+`, label: 'Technologies used' }]
+const facts = [
+  { label: 'Based in', value: profile.location.split(',')[0] },
+  { label: 'Experience', value: `${stats[0]?.value} years` },
+  { label: 'Projects', value: `${stats[1]?.value} shipped` },
+]
+
+/* Fade the portrait in once it has loaded (it is already visible if it loaded before hydration). */
+const loaded = ref(false)
+onMounted(() => {
+  const img = document.querySelector<HTMLImageElement>('#home img')
+  if (!img || img.complete) loaded.value = true
+})
 </script>
 
 <style scoped>
-.hero {
-  position: relative;
-  isolation: isolate;
-  padding: calc(var(--nav-height) + 80px) 0 96px;
-  overflow: hidden;
+.hero { contain: paint; }
+.hero-backdrop {
+  background-image:
+    radial-gradient(ellipse 60% 55% at 50% -5%, rgb(var(--accent-rgb) / 0.14), transparent 70%),
+    linear-gradient(to right, rgb(var(--border-rgb) / 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--border-rgb) / 0.55) 1px, transparent 1px);
+  background-size: 100% 100%, 56px 56px, 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 35%, transparent 80%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 35%, transparent 80%);
 }
-
-/* Fine grid fading out from the top, with a soft accent wash */
-.hero__bg {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 50% at 70% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
-    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px,
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
-}
-
-.hero__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 72px;
-  align-items: center;
-}
-
-/* ---------- Copy ---------- */
-.hero__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 12px 5px 10px;
-  margin-bottom: 28px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.hero__kicker {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-muted);
-  margin-bottom: 14px;
-}
-
-.hero__kicker span { margin: 0 4px; }
-.hero__name { font-weight: 700; color: var(--text); }
-
-.hero__title {
-  font-size: clamp(36px, 5.2vw, 58px);
-  font-weight: 650;
-  letter-spacing: -0.035em;
-  line-height: 1.06;
-  margin-bottom: 22px;
-  text-wrap: balance;
-}
-
-.hero__lead {
-  max-width: 560px;
-  font-size: 17px;
-  line-height: 1.7;
-  margin-bottom: 32px;
-}
-
-.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
-
-.hero__socials { display: flex; gap: 4px; margin-left: -8px; }
-
-.hero__social {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
-}
-
-.hero__social:hover { color: var(--text); background: var(--surface-hover); }
-
-/* ---------- Visual ---------- */
-.hero__visual {
-  position: relative;
-  width: min(100%, 440px);
-  margin-left: auto;
-}
-
-.hero__frame {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background:
-    radial-gradient(80% 60% at 50% 100%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--surface), var(--bg-subtle));
-  box-shadow: var(--shadow-lg);
-}
-
-.hero__photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 45% center;
-}
-
-.hero__initials {
-  font-size: clamp(72px, 12vw, 128px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  color: var(--text-muted);
-}
-
-.hero__badge {
-  position: absolute;
-  left: -24px;
-  bottom: 32px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-md);
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text);
-}
-
-.hero__badge :deep(svg) { color: var(--accent-text); }
-.hero__badge-sep { width: 1px; height: 14px; background: var(--border-strong); }
-.hero__badge-muted { color: var(--text-muted); font-family: var(--font-mono); font-size: 12.5px; }
-
-/* ---------- Stats ---------- */
-.hero__stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin-top: 88px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.hero__stat {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 4px;
-  padding: 24px 28px;
-}
-
-.hero__stat + .hero__stat { border-left: 1px solid var(--border); }
-
-.hero__stat dd {
-  font-size: clamp(28px, 3.2vw, 36px);
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.hero__stat dt { font-size: 13.5px; color: var(--text-muted); }
-
-@media (max-width: 900px) {
-  .hero { padding: calc(var(--nav-height) + 48px) 0 72px; }
-  .hero__inner { grid-template-columns: 1fr; gap: 56px; }
-  .hero__visual { width: min(84%, 380px); margin-inline: auto; }
-  .hero__badge { left: 50%; transform: translateX(-50%); bottom: -18px; white-space: nowrap; }
-  .hero__stats { grid-template-columns: repeat(2, 1fr); margin-top: 72px; }
-  .hero__stat:nth-child(3) { border-left: 0; }
-  .hero__stat:nth-child(n + 3) { border-top: 1px solid var(--border); }
-}
-
-@media (max-width: 480px) {
-  .hero__stat { padding: 18px 18px; }
-  .hero__actions .btn { flex: 1; }
-}
+.hero-in { animation: heroIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes heroIn { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-in { animation: none; } }
 </style>

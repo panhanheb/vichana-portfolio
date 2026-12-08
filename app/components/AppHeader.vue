@@ -1,65 +1,93 @@
 <template>
-  <header class="nav" :class="{ 'nav--scrolled': scrolled || menuOpen }">
-    <div class="container nav__inner">
-      <a href="#home" class="nav__brand" :aria-label="`${profile.name} — home`" @click="menuOpen = false">
-        <span class="nav__mark" aria-hidden="true">{{ profile.initials }}</span>
-        <span class="nav__name">{{ profile.name }}</span>
+  <header
+    :class="[
+      'fixed inset-x-0 top-0 z-50 h-16 border-b transition-colors duration-200',
+      scrolled || menuOpen ? 'border-line bg-background/85 backdrop-blur-md' : 'border-transparent',
+    ]"
+  >
+    <div class="container-page flex h-full items-center gap-8">
+      <a href="#home" class="flex items-center gap-2.5" :aria-label="`${profile.name} — home`" @click="menuOpen = false">
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-bold text-white dark:text-zinc-950" aria-hidden="true">
+          {{ profile.initials }}
+        </span>
+        <span class="text-[15px] font-semibold tracking-tight text-on-surface">{{ profile.name }}</span>
       </a>
 
-      <nav class="nav__links" aria-label="Primary">
+      <!-- Section links show from lg (1024px): common laptop widths such as 1366px at 125% scaling (≈1093px) keep them in the bar. -->
+      <nav class="ml-auto hidden items-center gap-1 lg:flex" aria-label="Primary">
         <a
           v-for="link in navLinks"
           :key="link.id"
           :href="`#${link.id}`"
-          class="nav__link"
-          :class="{ 'is-active': active === link.id }"
+          :class="[
+            'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+            active === link.id ? 'bg-primary/10 text-primary' : 'text-on-surface-variant hover:bg-surface hover:text-on-surface',
+          ]"
           :aria-current="active === link.id ? 'true' : undefined"
         >{{ link.label }}</a>
       </nav>
 
-      <div class="nav__actions">
+      <div class="ml-auto flex items-center gap-2 lg:ml-0">
         <button
-          class="icon-btn nav__icon"
+          class="grid h-9 w-9 place-items-center rounded-lg border border-line text-on-surface-variant transition-colors hover:bg-surface hover:text-on-surface"
           :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
           @click="toggle"
         >
           <ClientOnly>
-            <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="17" />
-            <template #fallback><AppIcon name="moon" :size="17" /></template>
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ theme === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+            <template #fallback><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span></template>
           </ClientOnly>
         </button>
-        <a v-if="profile.cv" :href="profile.cv" download class="btn btn--primary btn--sm nav__cta">
-          <AppIcon name="download" :size="15" /> Résumé
+        <a v-if="profile.cv" :href="profile.cv" download class="btn-primary group hidden !py-2 sm:inline-flex">
+          Download CV
+          <span class="material-symbols-outlined text-[18px] transition-transform group-hover:translate-y-0.5" aria-hidden="true">download</span>
         </a>
-        <a v-else href="#contact" class="btn btn--primary btn--sm nav__cta">Get in touch</a>
+        <a v-else href="#contact" class="btn-primary group hidden !py-2 sm:inline-flex">
+          Hire me
+          <span class="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+        </a>
         <button
-          class="icon-btn nav__icon nav__toggle"
+          class="grid h-9 w-9 place-items-center rounded-lg border border-line text-on-surface-variant transition-colors hover:bg-surface hover:text-on-surface lg:hidden"
           :aria-expanded="menuOpen"
           aria-controls="mobile-menu"
           :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
           @click="menuOpen = !menuOpen"
         >
-          <AppIcon :name="menuOpen ? 'close' : 'menu'" :size="18" />
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ menuOpen ? 'close' : 'menu' }}</span>
         </button>
       </div>
     </div>
 
-    <Transition name="menu">
-      <nav v-if="menuOpen" id="mobile-menu" class="nav__mobile" aria-label="Mobile">
-        <div class="container">
+    <Transition
+      enter-active-class="transition duration-150"
+      leave-active-class="transition duration-150"
+      enter-from-class="opacity-0 -translate-y-1"
+      leave-to-class="opacity-0 -translate-y-1"
+    >
+      <nav
+        v-if="menuOpen"
+        id="mobile-menu"
+        class="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-line bg-background shadow-lg lg:hidden"
+        aria-label="Mobile"
+      >
+        <div class="container-page flex flex-col py-2">
           <a
-            v-for="link in navLinks"
+            v-for="(link, i) in navLinks"
             :key="link.id"
             :href="`#${link.id}`"
-            class="nav__mobile-link"
-            :class="{ 'is-active': active === link.id }"
+            :class="[
+              'flex items-center justify-between py-3.5 text-base font-medium',
+              i < navLinks.length - 1 && 'border-b border-line',
+              active === link.id ? 'text-primary' : 'text-on-surface-variant',
+            ]"
+            :aria-current="active === link.id ? 'true' : undefined"
             @click="menuOpen = false"
           >
             {{ link.label }}
-            <AppIcon name="arrow-right" :size="16" />
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
           </a>
-          <a v-if="profile.cv" :href="profile.cv" download class="btn btn--primary btn--block" @click="menuOpen = false">Download résumé</a>
-          <a v-else href="#contact" class="btn btn--primary btn--block" @click="menuOpen = false">Get in touch</a>
+          <a v-if="profile.cv" :href="profile.cv" download class="btn-primary my-3 w-full sm:hidden" @click="menuOpen = false">Download CV</a>
+          <a v-else href="#contact" class="btn-primary my-3 w-full sm:hidden" @click="menuOpen = false">Hire me</a>
         </div>
       </nav>
     </Transition>
@@ -76,7 +104,8 @@ const menuOpen = ref(false)
 
 const onScroll = () => { scrolled.value = window.scrollY > 8 }
 const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') menuOpen.value = false }
-const onResize = () => { if (window.innerWidth > 900) menuOpen.value = false }
+// Keep in sync with the `lg` classes above (Tailwind lg = 1024px).
+const onResize = () => { if (window.innerWidth >= 1024) menuOpen.value = false }
 
 onMounted(() => {
   init()
@@ -92,114 +121,3 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
 })
 </script>
-
-<style scoped>
-.nav {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 1000;
-  border-bottom: 1px solid transparent;
-  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
-}
-
-.nav--scrolled {
-  background: var(--nav-bg);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
-  border-bottom-color: var(--border);
-}
-
-.nav__inner {
-  height: var(--nav-height);
-  display: flex;
-  align-items: center;
-  gap: 32px;
-}
-
-.nav__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  color: var(--text);
-}
-
-.nav__mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.nav__links {
-  display: flex;
-  gap: 2px;
-  margin-left: auto;
-}
-
-.nav__link {
-  padding: 7px 12px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
-}
-
-.nav__link:hover { color: var(--text); }
-.nav__link.is-active { color: var(--text); background: var(--surface-hover); }
-
-.nav__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.nav__icon { width: 36px; height: 36px; }
-.nav__toggle { display: none; }
-
-.nav__mobile {
-  border-top: 1px solid var(--border);
-  background: var(--bg);
-  box-shadow: var(--shadow-md);
-  padding: 8px 0 20px;
-}
-
-.nav__mobile .container { display: flex; flex-direction: column; }
-
-.nav__mobile-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 0;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  border-bottom: 1px solid var(--border);
-}
-
-.nav__mobile-link :deep(svg) { color: var(--text-muted); }
-.nav__mobile-link.is-active { color: var(--text); }
-.nav__mobile .btn { margin-top: 16px; }
-
-.menu-enter-active, .menu-leave-active { transition: opacity 160ms var(--ease), transform 160ms var(--ease); }
-.menu-enter-from, .menu-leave-to { opacity: 0; transform: translateY(-6px); }
-
-@media (max-width: 900px) {
-  .nav__links, .nav__cta { display: none; }
-  .nav__actions { margin-left: auto; }
-  .nav__toggle { display: inline-flex; }
-}
-
-@media (max-width: 380px) {
-  .nav__name { display: none; }
-}
-</style>

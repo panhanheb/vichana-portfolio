@@ -1,25 +1,18 @@
 type Theme = 'light' | 'dark'
 
-/** Light/dark theme with system default and persisted user choice. */
+/** Light/dark theme: toggles `.dark` on <html> and saves the choice; defaults to the OS setting. */
 export function useTheme() {
   const theme = useState<Theme>('theme', () => 'light')
 
-  const apply = (value: Theme) => {
-    theme.value = value
-    document.documentElement.dataset.theme = value
-    try { localStorage.setItem('theme', value) } catch { /* storage unavailable */ }
-  }
-
   const init = () => {
-    const explicit = document.documentElement.dataset.theme
-    if (explicit === 'light' || explicit === 'dark') {
-      theme.value = explicit
-    } else {
-      theme.value = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-    }
+    theme.value = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
   }
 
-  const toggle = () => apply(theme.value === 'dark' ? 'light' : 'dark')
+  const toggle = () => {
+    theme.value = theme.value === 'dark' ? 'light' : 'dark'
+    document.documentElement.classList.toggle('dark', theme.value === 'dark')
+    try { localStorage.setItem('theme', theme.value) } catch { /* storage unavailable */ }
+  }
 
   return { theme, init, toggle }
 }

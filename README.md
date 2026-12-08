@@ -1,6 +1,8 @@
 # Savin Vichna — Portfolio
 
-Personal portfolio built with **Nuxt 4** and **Vue 3**. It includes a light/dark theme, scroll-aware navigation, a validated contact form, and an AI assistant powered by Google Gemini.
+Personal portfolio built with **Nuxt 4**, **Vue 3** and **Tailwind CSS**. It includes a light/dark theme, scroll-aware navigation, project filters and search, a validated contact form, and an AI assistant powered by Google Gemini.
+
+The UI follows [`skill.md`](skill.md): one neutral scale plus an indigo accent, CSS-variable color tokens shared by both themes, Inter (Latin) + Battambang (Khmer) fonts, Material Symbols for UI glyphs and `@nuxt/icon` for brand logos. To rebrand, change only `--accent-rgb` / `--accent-strong-rgb` in `app/assets/css/main.css`.
 
 ## Getting started
 
@@ -35,11 +37,14 @@ All content (profile, skills, projects, certificates, education, social links) l
 ## Project structure
 
 ```
+tailwind.config.ts       Theme colors (from CSS variables), fonts, page width
 app/
-  assets/css/main.css    Design tokens (light/dark), base styles, buttons, cards
-  components/            Page sections + AppIcon, FormField, SectionHeader
-  composables/           useTheme, useActiveSection (scroll-spy)
-  plugins/reveal.ts      v-reveal scroll animation directive
+  assets/css/main.css    Tokens (light/dark), component classes (btn, card, chip, input…), motion
+  layouts/default.vue    Skip link, scroll progress, header, footer
+  components/            Page sections + AppHeader, AppFooter, SectionHeading, FormField
+  composables/           useTheme (.dark class), useActiveSection (scroll-spy)
+  plugins/motion.ts      v-reveal (fade up on scroll) and v-tilt (card tilt + spotlight)
+  utils/icons.ts         Brand icon names for social links
   error.vue              404 / error page
 server/
   api/chat.post.ts       Gemini proxy: validation, history cap, rate limit
