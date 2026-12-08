@@ -55,7 +55,7 @@
         </header>
 
         <div ref="logEl" class="flex flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain p-4" role="log" aria-live="polite" aria-relevant="additions">
-          <div v-if="!messages.length" class="flex flex-col gap-5">
+          <div v-if="!messages.length" class="flex flex-col gap-4">
             <div class="flex flex-col items-center gap-4 pt-3 text-center">
               <AiAvatar :size="96" />
               <div>
