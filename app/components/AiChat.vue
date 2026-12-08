@@ -83,7 +83,7 @@
             :key="i"
             :class="['flex items-end gap-2', msg.role === 'user' ? 'justify-end' : 'justify-start']"
           >
-            <AiAvatar v-if="msg.role === 'assistant'" :size="26" :follow="false" :badge="false" class="mb-0.5" />
+            <AiAvatar v-if="msg.role === 'assistant'" :size="26" :badge="false" class="mb-0.5" />
             <div :class="['flex max-w-[85%] flex-col gap-1', msg.role === 'user' ? 'items-end' : 'items-start']">
               <span class="sr-only">{{ msg.role === 'user' ? 'You said:' : 'Assistant said:' }}</span>
               <div
@@ -100,7 +100,7 @@
           </div>
 
           <div v-if="pending" class="flex items-end gap-2" aria-label="Assistant is typing">
-            <AiAvatar :size="26" :follow="false" :badge="false" state="thinking" class="mb-0.5" />
+            <AiAvatar :size="26" :badge="false" state="thinking" class="mb-0.5" />
             <div class="flex gap-1 rounded-2xl rounded-bl-md border border-line bg-surface px-3.5 py-3">
               <span v-for="n in 3" :key="n" class="h-1.5 w-1.5 animate-pulse rounded-full bg-on-surface-variant" :style="{ animationDelay: `${(n - 1) * 150}ms` }"></span>
             </div>
