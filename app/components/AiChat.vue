@@ -9,15 +9,17 @@
       <button
         v-if="!isOpen"
         ref="triggerEl"
-        class="group fixed bottom-4 right-4 z-40 flex items-center gap-3 rounded-full border border-line bg-background/90 py-1.5 pl-2.5 pr-5 text-left shadow-xl shadow-primary/15 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-primary/30 active:scale-[0.97] sm:bottom-6 sm:right-6"
+        class="fixed bottom-4 right-4 z-40 h-16 w-16 rounded-full transition hover:-translate-y-0.5 active:scale-[0.97] sm:bottom-6 sm:right-6"
+        :aria-label="`Ask AI about ${profile.shortName}`"
+        :title="`Ask AI about ${profile.shortName}`"
         aria-haspopup="dialog"
         aria-controls="ai-chat-panel"
+        :style="{ '--d': introDelay }"
         @click="open"
       >
-        <AiAvatar :size="46" float />
-        <span class="flex flex-col leading-tight">
-          <span class="text-sm font-semibold text-on-surface">Ask AI</span>
-          <span class="text-[11px] text-on-surface-variant">about {{ profile.shortName }}</span>
+        <!-- No background and no label: just the cut-out character, rising in on load. -->
+        <span class="ask-in absolute inset-0" aria-hidden="true">
+          <ChatPortraitAvatar float />
         </span>
       </button>
     </Transition>
@@ -38,7 +40,7 @@
         @keydown.esc="close"
       >
         <header class="flex items-center gap-3 border-b border-line px-4 py-3">
-          <AiAvatar :size="40" :state="pending ? 'thinking' : 'idle'" />
+          <div class="h-10 w-10 shrink-0" aria-hidden="true"><ChatPortraitAvatar :thinking="pending" /></div>
           <div class="min-w-0 flex-1">
             <h2 id="ai-chat-title" class="text-sm font-semibold text-on-surface">Ask about {{ profile.shortName }}</h2>
             <p class="flex items-center gap-1.5 text-xs text-on-surface-variant">
@@ -57,7 +59,7 @@
         <div ref="logEl" class="flex flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain p-4" role="log" aria-live="polite" aria-relevant="additions">
           <div v-if="!messages.length" class="flex flex-col gap-4">
             <div class="flex flex-col items-center gap-4 pt-3 text-center">
-              <AiAvatar :size="96" />
+              <div class="h-24 w-24" aria-hidden="true"><ChatPortraitAvatar float /></div>
               <div>
                 <p class="text-sm font-semibold text-on-surface">Hi! I'm {{ profile.shortName }}'s AI assistant.</p>
                 <p class="mt-1 text-sm leading-relaxed text-on-surface-variant">
@@ -83,7 +85,7 @@
             :key="i"
             :class="['flex items-end gap-2', msg.role === 'user' ? 'justify-end' : 'justify-start']"
           >
-            <AiAvatar v-if="msg.role === 'assistant'" :size="26" :badge="false" class="mb-0.5" />
+            <div v-if="msg.role === 'assistant'" class="mb-0.5 h-7 w-7 shrink-0" aria-hidden="true"><ChatPortraitAvatar still /></div>
             <div :class="['flex max-w-[85%] flex-col gap-1', msg.role === 'user' ? 'items-end' : 'items-start']">
               <span class="sr-only">{{ msg.role === 'user' ? 'You said:' : 'Assistant said:' }}</span>
               <div
@@ -100,7 +102,7 @@
           </div>
 
           <div v-if="pending" class="flex items-end gap-2" aria-label="Assistant is typing">
-            <AiAvatar :size="26" :badge="false" state="thinking" class="mb-0.5" />
+            <div class="mb-0.5 h-7 w-7 shrink-0" aria-hidden="true"><ChatPortraitAvatar still /></div>
             <div class="flex gap-1 rounded-2xl rounded-bl-md border border-line bg-surface px-3.5 py-3">
               <span v-for="n in 3" :key="n" class="h-1.5 w-1.5 animate-pulse rounded-full bg-on-surface-variant" :style="{ animationDelay: `${(n - 1) * 150}ms` }"></span>
             </div>
@@ -155,6 +157,8 @@ const pending = ref(false)
 const logEl = ref<HTMLElement | null>(null)
 const inputEl = ref<HTMLTextAreaElement | null>(null)
 const triggerEl = ref<HTMLButtonElement | null>(null)
+// The button's first entrance waits for the hero's own fade-up; after closing the chat it comes back at once.
+const introDelay = ref('450ms')
 
 const persist = () => {
   try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.value.filter(m => !m.error))) } catch { /* ignore */ }
@@ -179,6 +183,7 @@ const autosize = () => {
 }
 
 const open = () => {
+  introDelay.value = '0ms'
   isOpen.value = true
   nextTick(() => { inputEl.value?.focus(); scrollToEnd() })
 }
@@ -236,3 +241,18 @@ const retry = () => {
   if (lastUser) request(lastUser.text)
 }
 </script>
+
+<style scoped>
+/* "Ask AI" entrance, in the hero's fade-up style (same curve and duration). */
+.ask-in {
+  animation: ask-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes ask-rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-in { animation: none; }
+}
+</style>

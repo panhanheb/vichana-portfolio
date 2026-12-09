@@ -5,10 +5,11 @@
       scrolled || menuOpen ? 'border-line bg-background/85 backdrop-blur-md' : 'border-transparent',
     ]"
   >
-    <div class="container-page flex h-full items-center gap-8">
+    <div class="nav-enter container-page flex h-full items-center gap-8">
       <a href="#home" class="flex items-center gap-2.5" :aria-label="`${profile.name} — home`" @click="menuOpen = false">
-        <span class="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-bold text-white dark:text-zinc-950" aria-hidden="true">
-          {{ profile.initials }}
+        <!-- Logo mark: the cut-out avatar, turning to look at the cursor like the chat one. -->
+        <span class="h-10 w-10 shrink-0" aria-hidden="true">
+          <ChatPortraitAvatar />
         </span>
         <span class="text-[15px] font-semibold tracking-tight text-on-surface">{{ profile.name }}</span>
       </a>
@@ -20,11 +21,21 @@
           :key="link.id"
           :href="`#${link.id}`"
           :class="[
-            'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+            'group relative rounded-lg px-3 py-2 text-sm font-medium transition-colors',
             active === link.id ? 'bg-primary/10 text-primary' : 'text-on-surface-variant hover:bg-surface hover:text-on-surface',
           ]"
           :aria-current="active === link.id ? 'true' : undefined"
-        >{{ link.label }}</a>
+        >
+          {{ link.label }}
+          <!-- 2px indicator on the bottom edge: accent on the active link; a neutral one grows in on hover. -->
+          <span
+            :class="[
+              'pointer-events-none absolute inset-x-3 bottom-0 h-0.5 origin-center rounded-full transition-transform duration-300 ease-out',
+              active === link.id ? 'scale-x-100 bg-primary' : 'scale-x-0 bg-on-surface-variant/40 group-hover:scale-x-100',
+            ]"
+            aria-hidden="true"
+          ></span>
+        </a>
       </nav>
 
       <div class="ml-auto flex items-center gap-2 lg:ml-0">
@@ -121,3 +132,13 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
 })
 </script>
+
+<style scoped>
+/* First load: the bar slides in 160px from the left and fades in (0.8s, 0.15s delay). */
+.nav-enter { animation: nav-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+@keyframes nav-enter {
+  from { opacity: 0; transform: translate3d(-160px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-enter { animation: none; } }
+</style>

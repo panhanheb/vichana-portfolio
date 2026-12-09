@@ -11,21 +11,9 @@
       <AiChat />
     </ClientOnly>
 
-    <Transition
-      enter-active-class="transition duration-200"
-      leave-active-class="transition duration-200"
-      enter-from-class="opacity-0 translate-y-2"
-      leave-to-class="opacity-0 translate-y-2"
-    >
-      <button
-        v-if="showBackToTop"
-        class="btn-secondary fixed bottom-[88px] right-4 z-40 !px-3 shadow-md sm:bottom-[100px] sm:right-6"
-        aria-label="Back to top"
-        @click="scrollToTop"
-      >
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_upward</span>
-      </button>
-    </Transition>
+    <ClientOnly>
+      <ScrollToTop />
+    </ClientOnly>
   </div>
 </template>
 
@@ -64,11 +52,4 @@ useHead({
     },
   ],
 })
-
-const showBackToTop = ref(false)
-const onScroll = () => { showBackToTop.value = window.scrollY > 800 }
-const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
-
-onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 </script>

@@ -1,6 +1,11 @@
 <template>
   <section id="home" class="hero relative overflow-hidden pb-20 pt-32 md:pb-28 md:pt-40">
     <div class="hero-backdrop pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+    <!-- Blueprint HUD (grid, pointer crosshair, signal streaks, rulers) and floating tech glyphs. -->
+    <ClientOnly>
+      <TechField class="-z-10" />
+      <FloatingGlyphs class="-z-10" />
+    </ClientOnly>
 
     <div class="container-page grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
       <div class="lg:col-span-7">
@@ -97,14 +102,9 @@ onMounted(() => {
 
 <style scoped>
 .hero { contain: paint; }
+/* Soft accent glow at the top; the grid itself is drawn by <TechField>. */
 .hero-backdrop {
-  background-image:
-    radial-gradient(ellipse 60% 55% at 50% -5%, rgb(var(--accent-rgb) / 0.14), transparent 70%),
-    linear-gradient(to right, rgb(var(--border-rgb) / 0.55) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(var(--border-rgb) / 0.55) 1px, transparent 1px);
-  background-size: 100% 100%, 56px 56px, 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 35%, transparent 80%);
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 35%, transparent 80%);
+  background-image: radial-gradient(ellipse 60% 55% at 50% -5%, rgb(var(--accent-rgb) / 0.14), transparent 70%);
 }
 .hero-in { animation: heroIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
 @keyframes heroIn { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
